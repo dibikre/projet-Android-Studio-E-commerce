@@ -263,6 +263,7 @@
 
             <!-- 4. Section Video de presentation : lecteur YouTube 16:9 -->
             <TextView
+                android:id="@+id/titre_section_video"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/espace_4"
@@ -270,12 +271,14 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/section_video"
                 android:textColor="@color/texte_principal"
-                android:textSize="@dimen/taille_prix" />
+                android:textSize="@dimen/taille_prix"
+                android:visibility="gone" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/carte_video_youtube"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 app:cardBackgroundColor="@color/fond_video"
                 app:cardCornerRadius="@dimen/rayon_carte"
                 app:cardElevation="0dp"
@@ -387,163 +390,10 @@
                         android:textSize="@dimen/taille_prix" />
 
                     <LinearLayout
-                        android:id="@+id/ligne_categorie"
+                        android:id="@+id/conteneur_specifications_detail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/espace_2"
-                        android:paddingBottom="@dimen/espace_2">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/libelle_categorie"
-                            android:textColor="@color/texte_secondaire"
-                            android:textSize="@dimen/taille_texte" />
-
-                        <TextView
-                            android:id="@+id/texte_categorie_detail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/texte_principal"
-                            android:textSize="@dimen/taille_texte"
-                            tools:text="Smartphones" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/sep_categorie"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/separateur" />
-
-                    <LinearLayout
-                        android:id="@+id/ligne_marque"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/espace_2"
-                        android:paddingBottom="@dimen/espace_2">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/libelle_marque"
-                            android:textColor="@color/texte_secondaire"
-                            android:textSize="@dimen/taille_texte" />
-
-                        <TextView
-                            android:id="@+id/texte_marque_detail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/texte_principal"
-                            android:textSize="@dimen/taille_texte"
-                            tools:text="Samsung" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/sep_marque"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/separateur" />
-
-                    <LinearLayout
-                        android:id="@+id/ligne_puissance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/espace_2"
-                        android:paddingBottom="@dimen/espace_2">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/libelle_puissance"
-                            android:textColor="@color/texte_secondaire"
-                            android:textSize="@dimen/taille_texte" />
-
-                        <TextView
-                            android:id="@+id/texte_puissance_detail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/texte_principal"
-                            android:textSize="@dimen/taille_texte"
-                            tools:text="45 W charge rapide" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/sep_puissance"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/separateur" />
-
-                    <LinearLayout
-                        android:id="@+id/ligne_capacite"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/espace_2"
-                        android:paddingBottom="@dimen/espace_2">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/libelle_capacite"
-                            android:textColor="@color/texte_secondaire"
-                            android:textSize="@dimen/taille_texte" />
-
-                        <TextView
-                            android:id="@+id/texte_capacite_detail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/texte_principal"
-                            android:textSize="@dimen/taille_texte"
-                            tools:text="256 Go · 6,9 po" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/sep_capacite"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/separateur" />
-
-                    <LinearLayout
-                        android:id="@+id/ligne_garantie"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/espace_2"
-                        android:paddingBottom="@dimen/espace_1">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif"
-                            android:text="@string/libelle_garantie"
-                            android:textColor="@color/texte_secondaire"
-                            android:textSize="@dimen/taille_texte" />
-
-                        <TextView
-                            android:id="@+id/texte_garantie_detail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/texte_principal"
-                            android:textSize="@dimen/taille_texte"
-                            tools:text="2 ans" />
-                    </LinearLayout>
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

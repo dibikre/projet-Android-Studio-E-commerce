@@ -2,10 +2,13 @@ package com.estem.projetrecapcours;
 
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -24,12 +27,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.estem.projetrecapcours.contrats.FormateurDate;
-import com.estem.projetrecapcours.contrats.SourceArticles;
 import com.estem.projetrecapcours.controleur.ControleurAccueil;
+import com.estem.projetrecapcours.controleur.ControleurAccueil.EcouteurEtatListe;
 import com.estem.projetrecapcours.controleur.ControleurAccueil.ModeTri;
-import com.estem.projetrecapcours.services.FormateurDateFrancais;
-import com.estem.projetrecapcours.services.FournisseurArticlesSimules;
+import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
 import com.estem.projetrecapcours.vue.AdaptateurListeArticles;
 import com.estem.projetrecapcours.vue.DecorateurGrilleArticles;
@@ -38,16 +39,23 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.util.List;
 
 /**
- * Ecran principal en grille (2 colonnes mobile, 3 tablette) conforme a DESIGN.md.
+ * Ecran principal en grille alimente en direct par les catalogues reels de Jumia Maroc.
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements EcouteurEtatListe {
+
+    private static final long DELAI_DEBOUNCE_RECHERCHE_MS = 400L;
 
     private ControleurAccueil controleurAccueil;
     private RecyclerView grilleArticles;
     private ProgressBar indicateurChargement;
     private TextView texteAucunResultat;
     private View conteneurErreur;
+    private TextView texteTitreEntete;
     private TextView texteTriActif;
+    private EditText champRecherche;
+    private final Handler gestionnaireRecherche = new Handler(Looper.getMainLooper());
+    private Runnable tacheRechercheEnAttente;
+    private boolean ignorerProchaineRecherche;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +68,9 @@ public class MainActivity extends AppCompatActivity {
         indicateurChargement = findViewById(R.id.indicateur_chargement);
         texteAucunResultat = findViewById(R.id.texte_aucun_resultat);
         conteneurErreur = findViewById(R.id.conteneur_erreur);
+        texteTitreEntete = findViewById(R.id.texte_titre_entete);
         texteTriActif = findViewById(R.id.texte_tri_actif);
+        champRecherche = findViewById(R.id.champ_recherche);
 
         controleurAccueil = creerControleurAccueil();
         configurerBarreSuperieure();
@@ -68,16 +78,24 @@ public class MainActivity extends AppCompatActivity {
         configurerFiltre();
         configurerTri();
 
-        findViewById(R.id.bouton_reessayer).setOnClickListener(vue -> chargerCatalogue());
-        chargerCatalogue();
+        findViewById(R.id.bouton_reessayer).setOnClickListener(vue -> controleurAccueil.chargerArticles(this));
+        controleurAccueil.chargerArticles(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (controleurAccueil != null && grilleArticles.getAdapter() != null) {
-            afficherResultats(controleurAccueil.actualiserAffichage());
+            grilleArticles.getAdapter().notifyDataSetChanged();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tacheRechercheEnAttente != null) {
+            gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
+        }
+        super.onDestroy();
     }
 
     private void appliquerMargesSysteme() {
@@ -95,10 +113,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private ControleurAccueil creerControleurAccueil() {
-        FormateurDate formateurDate = new FormateurDateFrancais(getString(R.string.date_inconnue));
-        SourceArticles sourceArticles = new FournisseurArticlesSimules(formateurDate);
+        FournisseurArticlesJumia sourceJumia = FournisseurArticlesJumia.obtenirInstance();
         GestionnaireInteractionsProduits gestionnaireInteractions =
-                GestionnaireInteractionsProduits.obtenirInstance();
+                GestionnaireInteractionsProduits.obtenirInstance(this);
 
         AdaptateurListeArticles adaptateur = new AdaptateurListeArticles(
                 this,
@@ -119,17 +136,7 @@ public class MainActivity extends AppCompatActivity {
         grilleArticles.addItemDecoration(new DecorateurGrilleArticles(colonnes, espaceCartes, margeEcran));
         grilleArticles.setAdapter(adaptateur);
 
-        return new ControleurAccueil(this, sourceArticles, adaptateur, gestionnaireInteractions);
-    }
-
-    private void chargerCatalogue() {
-        afficherChargement();
-        try {
-            int nombreResultats = controleurAccueil.chargerArticles();
-            afficherResultats(nombreResultats);
-        } catch (RuntimeException exception) {
-            afficherErreur();
-        }
+        return new ControleurAccueil(this, sourceJumia, adaptateur);
     }
 
     private void configurerBarreSuperieure() {
@@ -142,10 +149,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void configurerRecherche() {
-        EditText champRecherche = findViewById(R.id.champ_recherche);
         ImageButton boutonEffacer = findViewById(R.id.bouton_effacer_recherche);
 
         boutonEffacer.setOnClickListener(vue -> champRecherche.setText(""));
+
+        champRecherche.setOnEditorActionListener((vue, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                if (tacheRechercheEnAttente != null) {
+                    gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
+                }
+                controleurAccueil.definirRecherche(champRecherche.getText().toString(), this);
+                return true;
+            }
+            return false;
+        });
 
         champRecherche.addTextChangedListener(new TextWatcher() {
             @Override
@@ -157,7 +174,16 @@ public class MainActivity extends AppCompatActivity {
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 String requete = s != null ? s.toString() : "";
                 boutonEffacer.setVisibility(requete.isEmpty() ? View.GONE : View.VISIBLE);
-                afficherResultats(controleurAccueil.definirRecherche(requete));
+
+                if (ignorerProchaineRecherche) {
+                    ignorerProchaineRecherche = false;
+                    return;
+                }
+                if (tacheRechercheEnAttente != null) {
+                    gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
+                }
+                tacheRechercheEnAttente = () -> controleurAccueil.definirRecherche(requete, MainActivity.this);
+                gestionnaireRecherche.postDelayed(tacheRechercheEnAttente, DELAI_DEBOUNCE_RECHERCHE_MS);
             }
 
             @Override
@@ -179,11 +205,9 @@ public class MainActivity extends AppCompatActivity {
         View vueFeuille = LayoutInflater.from(this).inflate(R.layout.feuille_filtres, null);
         LinearLayout conteneur = vueFeuille.findViewById(R.id.conteneur_categories_filtre);
 
-        ajouterOptionCategorie(conteneur, feuille, getString(R.string.filtre_tous), ControleurAccueil.FILTRE_TOUS);
-
         List<String> categories = controleurAccueil.obtenirCategoriesDisponibles();
         for (String categorie : categories) {
-            ajouterOptionCategorie(conteneur, feuille, categorie, categorie);
+            ajouterOptionCategorie(conteneur, feuille, categorie);
         }
 
         feuille.setContentView(vueFeuille);
@@ -193,15 +217,14 @@ public class MainActivity extends AppCompatActivity {
     private void ajouterOptionCategorie(
             LinearLayout conteneur,
             BottomSheetDialog feuille,
-            String libelle,
-            String valeurCategorie
+            String categorie
     ) {
         View ligne = LayoutInflater.from(this).inflate(R.layout.element_categorie_filtre, conteneur, false);
         TextView texteNom = ligne.findViewById(R.id.texte_nom_categorie);
         ImageView iconeCoche = ligne.findViewById(R.id.icone_categorie_selectionnee);
 
-        boolean estActive = valeurCategorie.equals(controleurAccueil.obtenirCategorieActive());
-        texteNom.setText(libelle);
+        boolean estActive = categorie.equals(controleurAccueil.obtenirCategorieActive());
+        texteNom.setText(categorie);
         texteNom.setTextColor(ContextCompat.getColor(
                 this,
                 estActive ? R.color.accent : R.color.texte_principal
@@ -210,7 +233,15 @@ public class MainActivity extends AppCompatActivity {
         iconeCoche.setVisibility(estActive ? View.VISIBLE : View.GONE);
 
         ligne.setOnClickListener(vue -> {
-            afficherResultats(controleurAccueil.definirCategorie(valeurCategorie));
+            if (tacheRechercheEnAttente != null) {
+                gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
+            }
+            if (!champRecherche.getText().toString().isEmpty()) {
+                ignorerProchaineRecherche = true;
+                champRecherche.setText("");
+            }
+            texteTitreEntete.setText(categorie);
+            controleurAccueil.definirCategorie(categorie, this);
             feuille.dismiss();
         });
 
@@ -229,15 +260,15 @@ public class MainActivity extends AppCompatActivity {
                 switch (item.getItemId()) {
                     case 1:
                         texteTriActif.setText(R.string.tri_prix_croissant);
-                        afficherResultats(controleurAccueil.definirModeTri(ModeTri.PRIX_CROISSANT));
+                        surResultats(controleurAccueil.definirModeTri(ModeTri.PRIX_CROISSANT));
                         return true;
                     case 2:
                         texteTriActif.setText(R.string.tri_prix_decroissant);
-                        afficherResultats(controleurAccueil.definirModeTri(ModeTri.PRIX_DECROISSANT));
+                        surResultats(controleurAccueil.definirModeTri(ModeTri.PRIX_DECROISSANT));
                         return true;
                     case 3:
                         texteTriActif.setText(R.string.tri_mieux_notes);
-                        afficherResultats(controleurAccueil.definirModeTri(ModeTri.MIEUX_NOTES));
+                        surResultats(controleurAccueil.definirModeTri(ModeTri.MIEUX_NOTES));
                         return true;
                     default:
                         return false;
@@ -247,14 +278,16 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void afficherChargement() {
+    @Override
+    public void surChargement() {
         indicateurChargement.setVisibility(View.VISIBLE);
         grilleArticles.setVisibility(View.GONE);
         texteAucunResultat.setVisibility(View.GONE);
         conteneurErreur.setVisibility(View.GONE);
     }
 
-    private void afficherResultats(int nombreResultats) {
+    @Override
+    public void surResultats(int nombreResultats) {
         indicateurChargement.setVisibility(View.GONE);
         conteneurErreur.setVisibility(View.GONE);
         if (nombreResultats == 0) {
@@ -266,7 +299,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void afficherErreur() {
+    @Override
+    public void surErreur() {
         indicateurChargement.setVisibility(View.GONE);
         grilleArticles.setVisibility(View.GONE);
         texteAucunResultat.setVisibility(View.GONE);

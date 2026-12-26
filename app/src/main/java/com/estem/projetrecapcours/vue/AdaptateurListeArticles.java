@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adaptateur RecyclerView affichant les produits en grille avec Glide, partage,
- * notes en etoiles et interactions signatures (J'aime, Je n'aime pas, Avis).
+ * Adaptateur RecyclerView affichant les produits reels Jumia Maroc avec Glide,
+ * partage, notes reelles (masquees si absentes) et interactions utilisateur persistees.
  */
 public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurVueArticle> {
 
@@ -71,12 +71,12 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
         porteur.textePrix.setText(article.obtenirPrix());
 
         Glide.with(porteur.imageArticle)
-                .load(article.obtenirRessourceImage())
+                .load(article.obtenirUrlImage())
                 .fitCenter()
                 .into(porteur.imageArticle);
 
         AnimateurParticulesAction.reinitialiser(porteur.iconeLike, porteur.iconeDislike);
-        afficherInteractions(porteur, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
+        afficherInteractions(porteur, article, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
 
         porteur.carteArticle.setOnClickListener(vue -> {
             if (ecouteurSelection != null) {
@@ -88,7 +88,7 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
 
         porteur.boutonLike.setOnClickListener(vue -> {
             boolean devientAime = gestionnaireInteractions.basculerLike(article.obtenirIdentifiant());
-            afficherInteractions(porteur, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
+            afficherInteractions(porteur, article, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
             if (devientAime) {
                 AnimateurParticulesAction.animerLike(porteur.iconeLike);
             }
@@ -96,7 +96,7 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
 
         porteur.boutonDislike.setOnClickListener(vue -> {
             boolean devientDesapprouve = gestionnaireInteractions.basculerDislike(article.obtenirIdentifiant());
-            afficherInteractions(porteur, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
+            afficherInteractions(porteur, article, gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()));
             if (devientDesapprouve) {
                 AnimateurParticulesAction.animerDislike(porteur.iconeDislike);
             }
@@ -109,6 +109,7 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
                         gestionnaireInteractions,
                         () -> afficherInteractions(
                                 porteur,
+                                article,
                                 gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant())
                         )
                 )
@@ -120,7 +121,7 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
         return articles.size();
     }
 
-    private void afficherInteractions(PorteurVueArticle porteur, EtatInteraction etat) {
+    private void afficherInteractions(PorteurVueArticle porteur, Article article, EtatInteraction etat) {
         porteur.iconeLike.setImageResource(
                 etat.estAime() ? R.drawable.icone_coeur_rempli : R.drawable.icone_coeur_contour
         );
@@ -135,7 +136,8 @@ public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurV
                 etat.estDesapprouve() ? couleurTextePrincipal : couleurTexteSecondaire
         );
 
-        porteur.texteCompteurCommentaire.setText(String.valueOf(etat.obtenirNombreCommentaires()));
-        AfficheurEtoiles.afficher(porteur.conteneurEtoiles, porteur.etoiles, etat.obtenirNoteSurCinq());
+        int totalCommentaires = article.obtenirNombreAvis() + etat.obtenirNombreCommentaires();
+        porteur.texteCompteurCommentaire.setText(String.valueOf(totalCommentaires));
+        AfficheurEtoiles.afficher(porteur.conteneurEtoiles, porteur.etoiles, article.obtenirNoteMoyenne());
     }
 }

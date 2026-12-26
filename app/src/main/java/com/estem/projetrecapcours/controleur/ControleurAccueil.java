@@ -4,21 +4,17 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.estem.projetrecapcours.ActiviteDetailProduit;
-import com.estem.projetrecapcours.contrats.SourceArticles;
 import com.estem.projetrecapcours.modele.Article;
-import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
+import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
+import com.estem.projetrecapcours.services.FournisseurArticlesJumia.EcouteurChargementCatalogue;
 import com.estem.projetrecapcours.vue.AdaptateurListeArticles;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 /**
- * Controleur MVC de l'ecran d'accueil : chargement, recherche, filtre par categorie et tri.
+ * Controleur MVC de l'ecran d'accueil connecte en direct a Jumia Maroc.
  */
 public final class ControleurAccueil {
 
@@ -32,40 +28,62 @@ public final class ControleurAccueil {
         MIEUX_NOTES
     }
 
+    public interface EcouteurEtatListe {
+        void surChargement();
+        void surResultats(int nombreResultats);
+        void surErreur();
+    }
+
     private final Context contexte;
-    private final SourceArticles sourceArticles;
+    private final FournisseurArticlesJumia sourceJumia;
     private final AdaptateurListeArticles adaptateurListeArticles;
-    private final GestionnaireInteractionsProduits gestionnaireInteractions;
-    private final List<Article> tousLesArticles;
-    private String categorieActive = FILTRE_TOUS;
+    private final List<Article> articlesActuels = new ArrayList<>();
+    private String categorieActive = FournisseurArticlesJumia.CATEGORIE_ELECTRONIQUE;
     private String requeteRecherche = "";
     private ModeTri modeTriActif = ModeTri.DEFAUT;
 
     public ControleurAccueil(
             Context contexte,
-            SourceArticles sourceArticles,
-            AdaptateurListeArticles adaptateurListeArticles,
-            GestionnaireInteractionsProduits gestionnaireInteractions
+            FournisseurArticlesJumia sourceJumia,
+            AdaptateurListeArticles adaptateurListeArticles
     ) {
         this.contexte = contexte;
-        this.sourceArticles = sourceArticles;
+        this.sourceJumia = sourceJumia;
         this.adaptateurListeArticles = adaptateurListeArticles;
-        this.gestionnaireInteractions = gestionnaireInteractions;
-        this.tousLesArticles = new ArrayList<>();
     }
 
-    public int chargerArticles() {
-        tousLesArticles.clear();
-        List<Article> articles = sourceArticles.recupererArticles();
-        if (articles != null) {
-            tousLesArticles.addAll(articles);
+    public void chargerArticles(EcouteurEtatListe ecouteur) {
+        if (ecouteur != null) {
+            ecouteur.surChargement();
         }
-        return appliquerFiltresEtTri();
+        sourceJumia.chargerCatalogueAsync(categorieActive, requeteRecherche, new EcouteurChargementCatalogue() {
+            @Override
+            public void surSucces(List<Article> articles) {
+                articlesActuels.clear();
+                if (articles != null) {
+                    articlesActuels.addAll(articles);
+                }
+                int total = appliquerTriEtAfficher();
+                if (ecouteur != null) {
+                    ecouteur.surResultats(total);
+                }
+            }
+
+            @Override
+            public void surErreur(Exception erreur) {
+                if (ecouteur != null) {
+                    ecouteur.surErreur();
+                }
+            }
+        });
     }
 
-    public int definirCategorie(String categorie) {
-        this.categorieActive = categorie != null ? categorie : FILTRE_TOUS;
-        return appliquerFiltresEtTri();
+    public void definirCategorie(String categorie, EcouteurEtatListe ecouteur) {
+        this.categorieActive = (categorie == null || categorie.isEmpty())
+                ? FournisseurArticlesJumia.CATEGORIE_ELECTRONIQUE
+                : categorie;
+        this.requeteRecherche = "";
+        chargerArticles(ecouteur);
     }
 
     public String obtenirCategorieActive() {
@@ -73,95 +91,41 @@ public final class ControleurAccueil {
     }
 
     public List<String> obtenirCategoriesDisponibles() {
-        Set<String> categories = new LinkedHashSet<>();
-        for (Article article : tousLesArticles) {
-            String categorie = article.obtenirCategorie().trim();
-            if (!categorie.isEmpty()) {
-                categories.add(categorie);
-            }
-        }
-        return new ArrayList<>(categories);
+        return sourceJumia.obtenirCategories();
     }
 
-    public int definirRecherche(String requete) {
+    public void definirRecherche(String requete, EcouteurEtatListe ecouteur) {
         this.requeteRecherche = requete != null ? requete.trim() : "";
-        return appliquerFiltresEtTri();
+        chargerArticles(ecouteur);
     }
 
     public int definirModeTri(ModeTri modeTri) {
         this.modeTriActif = modeTri != null ? modeTri : ModeTri.DEFAUT;
-        return appliquerFiltresEtTri();
+        return appliquerTriEtAfficher();
     }
 
     public int actualiserAffichage() {
-        return appliquerFiltresEtTri();
+        return appliquerTriEtAfficher();
     }
 
-    private int appliquerFiltresEtTri() {
-        String requeteNormalisee = normaliser(requeteRecherche);
-        List<Article> filtres = new ArrayList<>();
-
-        for (Article article : tousLesArticles) {
-            boolean correspondCategorie = categorieActive.isEmpty()
-                    || categorieActive.equalsIgnoreCase(article.obtenirCategorie());
-            boolean correspondRecherche = requeteNormalisee.isEmpty()
-                    || normaliser(article.obtenirTitre()).contains(requeteNormalisee)
-                    || normaliser(article.obtenirCaracteristiqueCourte()).contains(requeteNormalisee)
-                    || normaliser(article.obtenirMarque()).contains(requeteNormalisee)
-                    || normaliser(article.obtenirCategorie()).contains(requeteNormalisee);
-
-            if (correspondCategorie && correspondRecherche) {
-                filtres.add(article);
-            }
-        }
-
-        trier(filtres);
-        adaptateurListeArticles.definirArticles(filtres);
-        return filtres.size();
-    }
-
-    private void trier(List<Article> liste) {
+    private int appliquerTriEtAfficher() {
+        List<Article> liste = new ArrayList<>(articlesActuels);
         switch (modeTriActif) {
             case PRIX_CROISSANT:
-                Collections.sort(liste, (a, b) -> Double.compare(extrairePrix(a.obtenirPrix()), extrairePrix(b.obtenirPrix())));
+                Collections.sort(liste, (a, b) -> Double.compare(a.obtenirPrixNumerique(), b.obtenirPrixNumerique()));
                 break;
             case PRIX_DECROISSANT:
-                Collections.sort(liste, (a, b) -> Double.compare(extrairePrix(b.obtenirPrix()), extrairePrix(a.obtenirPrix())));
+                Collections.sort(liste, (a, b) -> Double.compare(b.obtenirPrixNumerique(), a.obtenirPrixNumerique()));
                 break;
             case MIEUX_NOTES:
-                Collections.sort(liste, (a, b) -> Float.compare(
-                        gestionnaireInteractions.obtenirEtat(b.obtenirIdentifiant()).obtenirNoteSurCinq(),
-                        gestionnaireInteractions.obtenirEtat(a.obtenirIdentifiant()).obtenirNoteSurCinq()
-                ));
+                Collections.sort(liste, (a, b) -> Float.compare(b.obtenirNoteMoyenne(), a.obtenirNoteMoyenne()));
                 break;
             case DEFAUT:
             default:
                 break;
         }
-    }
-
-    private double extrairePrix(String prixTexte) {
-        if (prixTexte == null || prixTexte.isEmpty()) {
-            return Double.MAX_VALUE;
-        }
-        String chiffres = prixTexte.replaceAll("[^0-9.,]", "").replace(",", ".");
-        if (chiffres.isEmpty()) {
-            return Double.MAX_VALUE;
-        }
-        try {
-            return Double.parseDouble(chiffres);
-        } catch (NumberFormatException ignore) {
-            return Double.MAX_VALUE;
-        }
-    }
-
-    private String normaliser(String texte) {
-        if (texte == null || texte.isEmpty()) {
-            return "";
-        }
-        String sansAccents = Normalizer.normalize(texte, Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-        return sansAccents.toLowerCase(Locale.FRENCH);
+        adaptateurListeArticles.definirArticles(liste);
+        return liste.size();
     }
 
     public void ouvrirDetailProduit(Article article) {

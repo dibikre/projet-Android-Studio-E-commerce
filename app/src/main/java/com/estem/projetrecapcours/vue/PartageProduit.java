@@ -7,7 +7,7 @@ import com.estem.projetrecapcours.R;
 import com.estem.projetrecapcours.modele.Article;
 
 /**
- * Ouvre la feuille de partage Android avec le nom et le prix du produit.
+ * Ouvre la feuille de partage Android avec le nom, le prix et le lien Jumia reel du produit.
  */
 public final class PartageProduit {
 
@@ -24,6 +24,9 @@ public final class PartageProduit {
                 article.obtenirTitre(),
                 article.obtenirPrix()
         );
+        if (!article.obtenirUrlProduit().isEmpty()) {
+            message = message + "\n" + article.obtenirUrlProduit();
+        }
         Intent intention = new Intent(Intent.ACTION_SEND);
         intention.setType("text/plain");
         intention.putExtra(Intent.EXTRA_SUBJECT, article.obtenirTitre());

@@ -1,85 +1,126 @@
 package com.estem.projetrecapcours.modele;
 
-import androidx.annotation.DrawableRes;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * Modele immuable representant un appareil electro-menager ou electronique.
- * Responsabilite unique : transporter les donnees de liste et de fiche detaillee.
+ * Modele immuable (ou enrichissable via copie) representant un produit reel issu de Jumia Maroc.
  */
 public final class Article {
 
+    /**
+     * Paire cle/valeur issue du descriptif technique Jumia (ex. SKU, Poids, Couleur).
+     */
+    public static final class Caracteristique {
+        private final String libelle;
+        private final String valeur;
+
+        public Caracteristique(String libelle, String valeur) {
+            this.libelle = libelle != null ? libelle.trim() : "";
+            this.valeur = valeur != null ? valeur.trim() : "";
+        }
+
+        public String obtenirLibelle() {
+            return libelle;
+        }
+
+        public String obtenirValeur() {
+            return valeur;
+        }
+    }
+
     private final String identifiant;
-    @DrawableRes
-    private final int ressourceImage;
+    private final String sku;
+    private final String urlImage;
+    private final String urlProduit;
     private final String titre;
-    private final String datePublication;
-    private final String identifiantVideoYoutube;
-    private final String description;
     private final String categorie;
     private final String prix;
-    private final String caracteristiqueCourte;
+    private final double prixNumerique;
     private final String marque;
-    private final String puissance;
-    private final String capacite;
-    private final String garantie;
+    private final float noteMoyenne;
+    private final int nombreAvis;
+    private final String description;
+    private final String identifiantVideoYoutube;
+    private final List<Caracteristique> caracteristiques;
 
     public Article(
             String identifiant,
-            @DrawableRes int ressourceImage,
+            String sku,
+            String urlImage,
+            String urlProduit,
             String titre,
-            String datePublication,
-            String identifiantVideoYoutube,
-            String description,
             String categorie,
             String prix,
-            String caracteristiqueCourte,
+            double prixNumerique,
             String marque,
-            String puissance,
-            String capacite,
-            String garantie
+            float noteMoyenne,
+            int nombreAvis,
+            String description,
+            String identifiantVideoYoutube,
+            List<Caracteristique> caracteristiques
     ) {
         this.identifiant = valeurSure(identifiant);
-        this.ressourceImage = ressourceImage;
+        this.sku = valeurSure(sku);
+        this.urlImage = valeurSure(urlImage);
+        this.urlProduit = valeurSure(urlProduit);
         this.titre = valeurSure(titre);
-        this.datePublication = valeurSure(datePublication);
-        this.identifiantVideoYoutube = valeurSure(identifiantVideoYoutube);
-        this.description = valeurSure(description);
         this.categorie = valeurSure(categorie);
         this.prix = valeurSure(prix);
-        this.caracteristiqueCourte = valeurSure(caracteristiqueCourte);
+        this.prixNumerique = prixNumerique;
         this.marque = valeurSure(marque);
-        this.puissance = valeurSure(puissance);
-        this.capacite = valeurSure(capacite);
-        this.garantie = valeurSure(garantie);
+        this.noteMoyenne = noteMoyenne;
+        this.nombreAvis = Math.max(0, nombreAvis);
+        this.description = valeurSure(description);
+        this.identifiantVideoYoutube = valeurSure(identifiantVideoYoutube);
+        this.caracteristiques = caracteristiques != null
+                ? Collections.unmodifiableList(new ArrayList<>(caracteristiques))
+                : Collections.emptyList();
+    }
+
+    public Article avecDetails(
+            String nouvelleDescription,
+            String nouvelleCategorie,
+            String nouvelleMarque,
+            List<Caracteristique> nouvellesCaracteristiques
+    ) {
+        String desc = (nouvelleDescription != null && !nouvelleDescription.trim().isEmpty())
+                ? nouvelleDescription.trim() : this.description;
+        String cat = (nouvelleCategorie != null && !nouvelleCategorie.trim().isEmpty())
+                ? nouvelleCategorie.trim() : this.categorie;
+        String mrq = (nouvelleMarque != null && !nouvelleMarque.trim().isEmpty())
+                ? nouvelleMarque.trim() : this.marque;
+        List<Caracteristique> specs = (nouvellesCaracteristiques != null && !nouvellesCaracteristiques.isEmpty())
+                ? nouvellesCaracteristiques : this.caracteristiques;
+        return new Article(
+                identifiant, sku, urlImage, urlProduit, titre, cat, prix,
+                prixNumerique, mrq, noteMoyenne, nombreAvis, desc, identifiantVideoYoutube, specs
+        );
     }
 
     private String valeurSure(String valeur) {
-        return valeur != null ? valeur : "";
+        return valeur != null ? valeur.trim() : "";
     }
 
     public String obtenirIdentifiant() {
         return identifiant;
     }
 
-    @DrawableRes
-    public int obtenirRessourceImage() {
-        return ressourceImage;
+    public String obtenirSku() {
+        return sku;
+    }
+
+    public String obtenirUrlImage() {
+        return urlImage;
+    }
+
+    public String obtenirUrlProduit() {
+        return urlProduit;
     }
 
     public String obtenirTitre() {
         return titre;
-    }
-
-    public String obtenirDatePublication() {
-        return datePublication;
-    }
-
-    public String obtenirIdentifiantVideoYoutube() {
-        return identifiantVideoYoutube;
-    }
-
-    public String obtenirDescription() {
-        return description;
     }
 
     public String obtenirCategorie() {
@@ -90,23 +131,31 @@ public final class Article {
         return prix;
     }
 
-    public String obtenirCaracteristiqueCourte() {
-        return caracteristiqueCourte;
+    public double obtenirPrixNumerique() {
+        return prixNumerique;
     }
 
     public String obtenirMarque() {
         return marque;
     }
 
-    public String obtenirPuissance() {
-        return puissance;
+    public float obtenirNoteMoyenne() {
+        return noteMoyenne;
     }
 
-    public String obtenirCapacite() {
-        return capacite;
+    public int obtenirNombreAvis() {
+        return nombreAvis;
     }
 
-    public String obtenirGarantie() {
-        return garantie;
+    public String obtenirDescription() {
+        return description;
+    }
+
+    public String obtenirIdentifiantVideoYoutube() {
+        return identifiantVideoYoutube;
+    }
+
+    public List<Caracteristique> obtenirCaracteristiques() {
+        return caracteristiques;
     }
 }
