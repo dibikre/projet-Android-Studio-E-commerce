@@ -1,18 +1,47 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Theme clair : fond #F4F6FA, cartes blanches, bleu marine #0B1F52 -->
+    <!-- Theme clair uniquement (DESIGN.md) -->
     <style name="Base.Theme.ProjetRecapCours" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/couleur_bleu_marine</item>
-        <item name="colorOnPrimary">@color/couleur_surface</item>
-        <item name="colorSurface">@color/couleur_surface</item>
-        <item name="colorOnSurface">@color/couleur_texte</item>
-        <item name="android:windowBackground">@color/couleur_fond_coque</item>
-        <item name="android:statusBarColor">@color/couleur_fond_coque</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/texte_principal</item>
+        <item name="colorSecondary">@color/texte_secondaire</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="android:navigationBarColor">@color/couleur_fond_coque</item>
+        <item name="android:navigationBarColor">@color/fond</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
-        <item name="android:textColorPrimary">@color/couleur_texte</item>
-        <item name="android:textColorSecondary">@color/couleur_texte_secondaire</item>
+        <item name="android:textColorPrimary">@color/texte_principal</item>
+        <item name="android:textColorSecondary">@color/texte_secondaire</item>
     </style>
 
     <style name="Theme.ProjetRecapCours" parent="Base.Theme.ProjetRecapCours" />
+
+    <style name="ShapeAppearance.ProjetRecapCours.Carte" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/rayon_carte</item>
+    </style>
+
+    <style name="ShapeAppearance.ProjetRecapCours.Dialogue" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/rayon_popup</item>
+    </style>
+
+    <style name="Widget.ProjetRecapCours.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.ProjetRecapCours.BottomSheetModal</item>
+    </style>
+
+    <style name="Widget.ProjetRecapCours.BottomSheetModal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.ProjetRecapCours.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.ProjetRecapCours.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/rayon_popup</item>
+        <item name="cornerSizeTopRight">@dimen/rayon_popup</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>

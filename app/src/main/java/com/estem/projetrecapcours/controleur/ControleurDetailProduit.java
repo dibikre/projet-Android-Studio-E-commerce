@@ -7,13 +7,13 @@ import com.estem.projetrecapcours.vue.ConfigureurLecteurYoutube;
 
 /**
  * Controleur MVC de la page de detail d'un produit.
- * Responsabilite unique : charger le produit selectionne et declencher l'affichage video + fiche.
  */
 public final class ControleurDetailProduit {
 
     private final SourceArticles sourceArticles;
     private final AfficheurDetailProduit afficheurDetail;
     private final ConfigureurLecteurYoutube lecteurYoutube;
+    private Article articleActif;
 
     public ControleurDetailProduit(
             SourceArticles sourceArticles,
@@ -30,9 +30,14 @@ public final class ControleurDetailProduit {
         if (article == null) {
             return false;
         }
+        this.articleActif = article;
         afficheurDetail.afficher(article);
         lecteurYoutube.chargerVideo(article.obtenirIdentifiantVideoYoutube());
         return true;
+    }
+
+    public Article obtenirArticleActif() {
+        return articleActif;
     }
 
     public void mettreEnPause() {

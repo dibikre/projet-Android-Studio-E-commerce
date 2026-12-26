@@ -5,212 +5,269 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/couleur_fond_coque"
+    android:background="@color/fond"
     tools:context=".MainActivity">
 
-    <!-- Entete minimaliste : logo bleu marine epais et titre avec accent -->
+    <!-- Barre superieure : menu a gauche, panier et avatar a droite -->
     <LinearLayout
-        android:id="@+id/entete_accueil"
+        android:id="@+id/barre_haut"
         android:layout_width="0dp"
-        android:layout_height="@dimen/hauteur_entete"
+        android:layout_height="@dimen/hauteur_barre_haut"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/marge_laterale_ecran"
-        android:paddingEnd="@dimen/marge_laterale_ecran"
+        android:paddingStart="@dimen/espace_2"
+        android:paddingEnd="@dimen/espace_3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:id="@+id/image_logo_marque"
-            android:layout_width="@dimen/taille_logo_entete"
-            android:layout_height="@dimen/taille_logo_entete"
-            android:contentDescription="@string/description_logo_marque"
-            android:src="@drawable/logo_marque" />
+        <ImageButton
+            android:id="@+id/bouton_menu"
+            android:layout_width="@dimen/taille_zone_tactile"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_menu"
+            android:scaleType="centerInside"
+            android:src="@drawable/icone_menu" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/bouton_panier"
+            android:layout_width="@dimen/taille_zone_tactile"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_panier"
+            android:scaleType="centerInside"
+            android:src="@drawable/icone_panier" />
+
+        <ImageButton
+            android:id="@+id/bouton_avatar"
+            android:layout_width="@dimen/taille_zone_tactile"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_profil"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icone_avatar" />
+    </LinearLayout>
+
+    <!-- Ligne recherche (blanche 28dp) + bouton filtre orange (12dp) -->
+    <LinearLayout
+        android:id="@+id/ligne_recherche"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/marge_ecran"
+        android:layout_marginTop="@dimen/espace_2"
+        android:layout_marginEnd="@dimen/marge_ecran"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/barre_haut">
+
+        <LinearLayout
+            android:id="@+id/conteneur_recherche"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/hauteur_recherche"
+            android:layout_weight="1"
+            android:background="@drawable/fond_barre_recherche"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/espace_4"
+            android:paddingEnd="@dimen/espace_1">
+
+            <EditText
+                android:id="@+id/champ_recherche"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@color/transparent"
+                android:fontFamily="sans-serif"
+                android:hint="@string/indice_recherche"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="@color/texte_principal"
+                android:textColorHint="@color/texte_secondaire"
+                android:textSize="@dimen/taille_texte" />
+
+            <ImageButton
+                android:id="@+id/bouton_effacer_recherche"
+                android:layout_width="@dimen/taille_zone_tactile"
+                android:layout_height="@dimen/taille_zone_tactile"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_effacer_recherche"
+                android:padding="14dp"
+                android:src="@drawable/icone_effacer"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/icone_loupe_recherche"
+                android:layout_width="@dimen/taille_zone_tactile"
+                android:layout_height="@dimen/taille_zone_tactile"
+                android:contentDescription="@string/description_icone_recherche"
+                android:padding="13dp"
+                android:src="@drawable/icone_recherche" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/bouton_filtre"
+            android:layout_width="@dimen/taille_zone_tactile"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:layout_marginStart="@dimen/espace_3"
+            android:background="@drawable/fond_bouton_filtre"
+            android:contentDescription="@string/action_filtrer"
+            android:scaleType="centerInside"
+            android:src="@drawable/icone_filtre" />
+    </LinearLayout>
+
+    <!-- Titre d'ecran (20sp medium) et selecteur de tri a droite -->
+    <LinearLayout
+        android:id="@+id/ligne_titre_tri"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/marge_ecran"
+        android:layout_marginTop="@dimen/espace_4"
+        android:layout_marginEnd="@dimen/marge_ecran"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ligne_recherche">
 
         <TextView
             android:id="@+id/texte_titre_entete"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/espace_3"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/entete_titre"
-            android:textColor="@color/couleur_bleu_marine"
-            android:textSize="@dimen/taille_titre_entete"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Barre de recherche sobre et accessible (48dp) -->
-    <LinearLayout
-        android:id="@+id/conteneur_recherche"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/hauteur_recherche"
-        android:layout_marginStart="@dimen/marge_laterale_ecran"
-        android:layout_marginTop="@dimen/espace_1"
-        android:layout_marginEnd="@dimen/marge_laterale_ecran"
-        android:background="@drawable/fond_barre_recherche"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/espace_3"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/entete_accueil">
-
-        <ImageView
-            android:layout_width="@dimen/taille_icone_recherche"
-            android:layout_height="@dimen/taille_icone_recherche"
-            android:contentDescription="@string/description_icone_recherche"
-            android:src="@drawable/icone_recherche" />
-
-        <EditText
-            android:id="@+id/champ_recherche"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/espace_2"
-            android:layout_weight="1"
-            android:background="@color/transparent"
-            android:hint="@string/indice_recherche"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:textColor="@color/couleur_bleu_marine"
-            android:textColorHint="@color/couleur_texte_secondaire"
-            android:textSize="@dimen/taille_corps" />
-
-        <ImageButton
-            android:id="@+id/bouton_effacer_recherche"
-            android:layout_width="@dimen/taille_zone_tactile"
-            android:layout_height="@dimen/taille_zone_tactile"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_effacer_recherche"
-            android:padding="14dp"
-            android:src="@drawable/icone_effacer"
-            android:visibility="gone" />
-    </LinearLayout>
-
-    <!-- Filtres de categories defilables horizontalement -->
-    <HorizontalScrollView
-        android:id="@+id/scroll_filtres"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/espace_3"
-        android:clipToPadding="false"
-        android:paddingStart="@dimen/marge_laterale_ecran"
-        android:paddingEnd="@dimen/marge_laterale_ecran"
-        android:scrollbars="none"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/conteneur_recherche">
+            android:textColor="@color/texte_principal"
+            android:textSize="@dimen/taille_titre_ecran" />
 
         <LinearLayout
+            android:id="@+id/bouton_trier"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginStart="@dimen/espace_2"
+            android:background="@drawable/fond_bouton_tri"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/espace_3"
+            android:paddingEnd="@dimen/espace_2">
 
             <TextView
-                android:id="@+id/filtre_tous"
+                android:id="@+id/texte_tri_actif"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:background="@drawable/fond_filtre_actif"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:minWidth="64dp"
-                android:paddingStart="@dimen/espace_4"
-                android:paddingEnd="@dimen/espace_4"
-                android:text="@string/filtre_tous"
-                android:textColor="@color/couleur_surface"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="@string/libelle_trier_par"
+                android:textColor="@color/texte_secondaire"
+                android:textSize="@dimen/taille_date" />
 
-            <TextView
-                android:id="@+id/filtre_smartphones"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="@dimen/espace_2"
-                android:background="@drawable/fond_filtre_inactif"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="@dimen/espace_4"
-                android:paddingEnd="@dimen/espace_4"
-                android:text="@string/filtre_smartphones"
-                android:textColor="@color/couleur_bleu_marine"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/filtre_climatisation"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="@dimen/espace_2"
-                android:background="@drawable/fond_filtre_inactif"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="@dimen/espace_4"
-                android:paddingEnd="@dimen/espace_4"
-                android:text="@string/filtre_climatisation"
-                android:textColor="@color/couleur_bleu_marine"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/filtre_repassage"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="@dimen/espace_2"
-                android:background="@drawable/fond_filtre_inactif"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="@dimen/espace_4"
-                android:paddingEnd="@dimen/espace_4"
-                android:text="@string/filtre_repassage"
-                android:textColor="@color/couleur_bleu_marine"
-                android:textSize="13sp" />
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_trier_bas" />
         </LinearLayout>
-    </HorizontalScrollView>
+    </LinearLayout>
 
-    <!-- Liste principale en ListView sur fond uni clair #F4F6FA -->
-    <ListView
-        android:id="@+id/liste_articles"
+    <!-- Grille produits : 2 colonnes mobile, 3 colonnes tablette (>= 600dp) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/grille_articles"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/espace_2"
-        android:background="@color/transparent"
-        android:cacheColorHint="@color/transparent"
         android:clipToPadding="false"
-        android:divider="@color/transparent"
-        android:dividerHeight="@dimen/espace_3"
-        android:listSelector="@color/transparent"
-        android:paddingStart="@dimen/marge_laterale_ecran"
-        android:paddingTop="@dimen/espace_2"
-        android:paddingEnd="@dimen/marge_laterale_ecran"
+        android:overScrollMode="ifContentScrolls"
         android:paddingBottom="@dimen/espace_5"
-        android:scrollbarStyle="outsideOverlay"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scroll_filtres"
+        app:layout_constraintTop_toBottomOf="@id/ligne_titre_tri"
         tools:listitem="@layout/element_carte_article" />
 
-    <!-- Etat vide quand aucun produit ne correspond -->
-    <TextView
-        android:id="@+id/texte_aucun_resultat"
-        android:layout_width="0dp"
+    <!-- Etat chargement -->
+    <ProgressBar
+        android:id="@+id/indicateur_chargement"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="@dimen/espace_5"
-        android:text="@string/aucun_resultat"
-        android:textColor="@color/couleur_texte_secondaire"
-        android:textSize="@dimen/taille_corps"
+        android:indeterminateTint="@color/accent"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scroll_filtres" />
+        app:layout_constraintTop_toBottomOf="@id/ligne_titre_tri" />
+
+    <!-- Etat recherche vide -->
+    <TextView
+        android:id="@+id/texte_aucun_resultat"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:padding="@dimen/espace_5"
+        android:text="@string/aucun_resultat"
+        android:textColor="@color/texte_secondaire"
+        android:textSize="@dimen/taille_texte"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ligne_titre_tri" />
+
+    <!-- Etat erreur -->
+    <LinearLayout
+        android:id="@+id/conteneur_erreur"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/espace_5"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ligne_titre_tri">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:text="@string/erreur_chargement"
+            android:textColor="@color/texte_principal"
+            android:textSize="@dimen/taille_texte" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/bouton_reessayer"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:layout_marginTop="@dimen/espace_4"
+            android:background="@drawable/fond_bouton_accent"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="@dimen/espace_5"
+            android:paddingEnd="@dimen/espace_5"
+            android:stateListAnimator="@null"
+            android:text="@string/action_reessayer"
+            android:textAllCaps="false"
+            android:textColor="@color/surface"
+            android:textSize="@dimen/taille_texte" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

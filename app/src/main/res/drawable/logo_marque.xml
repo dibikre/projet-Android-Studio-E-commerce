@@ -4,22 +4,10 @@
     android:height="36dp"
     android:viewportWidth="36"
     android:viewportHeight="36">
-    <!-- Broches epaisses en bleu marine #0B1F52 pour une lecture nette a 36dp -->
     <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M13,4V9M18,3V9M23,4V9M13,27V32M18,27V33M23,27V32M4,13H9M3,18H9M4,23H9M27,13H32M27,18H33M27,23H32"
-        android:strokeColor="@color/couleur_bleu_marine"
-        android:strokeLineCap="round"
-        android:strokeWidth="2.4" />
-    <!-- Boitier principal arrondi de la puce -->
+        android:fillColor="@color/accent"
+        android:pathData="M8,4h20a4,4 0 0,1 4,4v20a4,4 0 0,1 -4,4H8a4,4 0 0,1 -4,-4V8a4,4 0 0,1 4,-4z" />
     <path
-        android:fillColor="@color/couleur_bleu_marine"
-        android:pathData="M12,9H24A3,3 0 0,1 27,12V24A3,3 0 0,1 24,27H12A3,3 0 0,1 9,24V12A3,3 0 0,1 12,9Z" />
-    <!-- Coeur interieur clair -->
-    <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M14.5,14.5H21.5V21.5H14.5Z"
-        android:strokeColor="@color/couleur_surface"
-        android:strokeLineJoin="round"
-        android:strokeWidth="2" />
+        android:fillColor="@color/surface"
+        android:pathData="M18,10l7,14h-3l-1.4,-3h-5.2L14,24h-3l7,-14zM18,14.5l-1.7,3.5h3.4L18,14.5z" />
 </vector>

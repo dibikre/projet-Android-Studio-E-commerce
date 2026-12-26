@@ -39,7 +39,7 @@ public final class ConstructeurHtmlYoutube {
                 + ".bouton-lecture { position: relative; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #000000; cursor: pointer; overflow: hidden; }"
                 + ".miniature { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }"
                 + ".voile { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.22); }"
-                + ".icone-lecture { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #0B1F52; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }"
+                + ".icone-lecture { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #F0541E; display: flex; align-items: center; justify-content: center; }"
                 + ".icone-lecture svg { width: 26px; height: 26px; margin-left: 3px; fill: #FFFFFF; }"
                 + "iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: block; background: #000000; }"
                 + "</style>"

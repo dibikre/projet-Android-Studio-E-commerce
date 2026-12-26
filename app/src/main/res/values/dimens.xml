@@ -1,39 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Espacements -->
+    <!-- Grille responsive -->
+    <integer name="colonnes_grille">2</integer>
+
+    <!-- Espacements (grille de 8dp) -->
     <dimen name="espace_1">4dp</dimen>
     <dimen name="espace_2">8dp</dimen>
     <dimen name="espace_3">12dp</dimen>
     <dimen name="espace_4">16dp</dimen>
     <dimen name="espace_5">24dp</dimen>
 
-    <!-- Rayons -->
-    <dimen name="rayon_carte">18dp</dimen>
-    <dimen name="rayon_tuile">14dp</dimen>
-    <dimen name="rayon_champ">14dp</dimen>
-    <dimen name="rayon_filtre">20dp</dimen>
+    <!-- Rayons de coins (DESIGN.md) -->
+    <dimen name="rayon_carte">16dp</dimen>
+    <dimen name="rayon_recherche">28dp</dimen>
+    <dimen name="rayon_filtre">12dp</dimen>
+    <dimen name="rayon_popup">20dp</dimen>
+    <dimen name="rayon_tri">12dp</dimen>
+    <dimen name="rayon_bouton">14dp</dimen>
 
-    <!-- Typographie -->
-    <dimen name="taille_titre_entete">22sp</dimen>
-    <dimen name="taille_titre_carte">15sp</dimen>
-    <dimen name="taille_titre_detail">20sp</dimen>
-    <dimen name="taille_prix_carte">15sp</dimen>
-    <dimen name="taille_prix_detail">20sp</dimen>
-    <dimen name="taille_corps">14sp</dimen>
-    <dimen name="taille_legende">12sp</dimen>
+    <!-- Typographie (DESIGN.md) -->
+    <dimen name="taille_titre_ecran">20sp</dimen>
+    <dimen name="taille_nom_produit">14sp</dimen>
+    <dimen name="taille_prix">16sp</dimen>
+    <dimen name="taille_texte">14sp</dimen>
+    <dimen name="taille_date">12sp</dimen>
 
-    <!-- Dimensions des composants (mobile first) -->
-    <dimen name="hauteur_entete">64dp</dimen>
+    <!-- Dimensions des composants (zones tactiles >= 48dp) -->
+    <dimen name="hauteur_barre_haut">56dp</dimen>
     <dimen name="hauteur_recherche">48dp</dimen>
-    <dimen name="marge_laterale_ecran">16dp</dimen>
-    <dimen name="remplissage_carte">12dp</dimen>
-    <dimen name="remplissage_carte_detail">20dp</dimen>
-    <dimen name="largeur_image_article">84dp</dimen>
-    <dimen name="hauteur_image_article">84dp</dimen>
-    <dimen name="taille_image_detail">76dp</dimen>
     <dimen name="taille_zone_tactile">48dp</dimen>
-    <dimen name="taille_icone_date">14dp</dimen>
-    <dimen name="taille_icone_chevron">20dp</dimen>
-    <dimen name="taille_icone_recherche">20dp</dimen>
-    <dimen name="taille_logo_entete">36dp</dimen>
+    <dimen name="taille_avatar">34dp</dimen>
+    <dimen name="marge_ecran">16dp</dimen>
+    <dimen name="espace_cartes">16dp</dimen>
+    <dimen name="remplissage_carte">12dp</dimen>
+    <dimen name="remplissage_detail">16dp</dimen>
+    <dimen name="hauteur_image_carte">128dp</dimen>
+    <dimen name="hauteur_image_detail">260dp</dimen>
+    <dimen name="taille_etoile_carte">14dp</dimen>
+    <dimen name="taille_etoile_detail">18dp</dimen>
+    <dimen name="taille_initiale_commentaire">36dp</dimen>
 </resources>

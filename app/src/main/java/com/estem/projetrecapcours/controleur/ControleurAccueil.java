@@ -6,37 +6,51 @@ import android.content.Intent;
 import com.estem.projetrecapcours.ActiviteDetailProduit;
 import com.estem.projetrecapcours.contrats.SourceArticles;
 import com.estem.projetrecapcours.modele.Article;
+import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
 import com.estem.projetrecapcours.vue.AdaptateurListeArticles;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
- * Controleur MVC de la page d'accueil.
- * Responsabilite unique : charger, filtrer le catalogue et naviguer vers la fiche produit.
+ * Controleur MVC de l'ecran d'accueil : chargement, recherche, filtre par categorie et tri.
  */
 public final class ControleurAccueil {
 
     public static final String CLE_IDENTIFIANT_ARTICLE = "cle_identifiant_article";
     public static final String FILTRE_TOUS = "";
 
+    public enum ModeTri {
+        DEFAUT,
+        PRIX_CROISSANT,
+        PRIX_DECROISSANT,
+        MIEUX_NOTES
+    }
+
     private final Context contexte;
     private final SourceArticles sourceArticles;
     private final AdaptateurListeArticles adaptateurListeArticles;
+    private final GestionnaireInteractionsProduits gestionnaireInteractions;
     private final List<Article> tousLesArticles;
     private String categorieActive = FILTRE_TOUS;
     private String requeteRecherche = "";
+    private ModeTri modeTriActif = ModeTri.DEFAUT;
 
     public ControleurAccueil(
             Context contexte,
             SourceArticles sourceArticles,
-            AdaptateurListeArticles adaptateurListeArticles
+            AdaptateurListeArticles adaptateurListeArticles,
+            GestionnaireInteractionsProduits gestionnaireInteractions
     ) {
         this.contexte = contexte;
         this.sourceArticles = sourceArticles;
         this.adaptateurListeArticles = adaptateurListeArticles;
+        this.gestionnaireInteractions = gestionnaireInteractions;
         this.tousLesArticles = new ArrayList<>();
     }
 
@@ -46,20 +60,44 @@ public final class ControleurAccueil {
         if (articles != null) {
             tousLesArticles.addAll(articles);
         }
-        return appliquerFiltres();
+        return appliquerFiltresEtTri();
     }
 
     public int definirCategorie(String categorie) {
         this.categorieActive = categorie != null ? categorie : FILTRE_TOUS;
-        return appliquerFiltres();
+        return appliquerFiltresEtTri();
+    }
+
+    public String obtenirCategorieActive() {
+        return categorieActive;
+    }
+
+    public List<String> obtenirCategoriesDisponibles() {
+        Set<String> categories = new LinkedHashSet<>();
+        for (Article article : tousLesArticles) {
+            String categorie = article.obtenirCategorie().trim();
+            if (!categorie.isEmpty()) {
+                categories.add(categorie);
+            }
+        }
+        return new ArrayList<>(categories);
     }
 
     public int definirRecherche(String requete) {
         this.requeteRecherche = requete != null ? requete.trim() : "";
-        return appliquerFiltres();
+        return appliquerFiltresEtTri();
     }
 
-    private int appliquerFiltres() {
+    public int definirModeTri(ModeTri modeTri) {
+        this.modeTriActif = modeTri != null ? modeTri : ModeTri.DEFAUT;
+        return appliquerFiltresEtTri();
+    }
+
+    public int actualiserAffichage() {
+        return appliquerFiltresEtTri();
+    }
+
+    private int appliquerFiltresEtTri() {
         String requeteNormalisee = normaliser(requeteRecherche);
         List<Article> filtres = new ArrayList<>();
 
@@ -77,8 +115,44 @@ public final class ControleurAccueil {
             }
         }
 
+        trier(filtres);
         adaptateurListeArticles.definirArticles(filtres);
         return filtres.size();
+    }
+
+    private void trier(List<Article> liste) {
+        switch (modeTriActif) {
+            case PRIX_CROISSANT:
+                Collections.sort(liste, (a, b) -> Double.compare(extrairePrix(a.obtenirPrix()), extrairePrix(b.obtenirPrix())));
+                break;
+            case PRIX_DECROISSANT:
+                Collections.sort(liste, (a, b) -> Double.compare(extrairePrix(b.obtenirPrix()), extrairePrix(a.obtenirPrix())));
+                break;
+            case MIEUX_NOTES:
+                Collections.sort(liste, (a, b) -> Float.compare(
+                        gestionnaireInteractions.obtenirEtat(b.obtenirIdentifiant()).obtenirNoteSurCinq(),
+                        gestionnaireInteractions.obtenirEtat(a.obtenirIdentifiant()).obtenirNoteSurCinq()
+                ));
+                break;
+            case DEFAUT:
+            default:
+                break;
+        }
+    }
+
+    private double extrairePrix(String prixTexte) {
+        if (prixTexte == null || prixTexte.isEmpty()) {
+            return Double.MAX_VALUE;
+        }
+        String chiffres = prixTexte.replaceAll("[^0-9.,]", "").replace(",", ".");
+        if (chiffres.isEmpty()) {
+            return Double.MAX_VALUE;
+        }
+        try {
+            return Double.parseDouble(chiffres);
+        } catch (NumberFormatException ignore) {
+            return Double.MAX_VALUE;
+        }
     }
 
     private String normaliser(String texte) {

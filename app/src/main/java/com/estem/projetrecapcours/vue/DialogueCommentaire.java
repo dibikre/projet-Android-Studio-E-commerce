@@ -1,29 +1,30 @@
 package com.estem.projetrecapcours.vue;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AlertDialog;
 
 import com.estem.projetrecapcours.R;
 import com.estem.projetrecapcours.modele.Article;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
-
-import java.util.List;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
- * Affiche un popup permettant de consulter et d'ajouter des commentaires sur un produit.
- * Responsabilite unique : gerer la fenetre modale de commentaires.
+ * Popup d'ajout de commentaire (280 caracteres max) avec MaterialAlertDialogBuilder.
  */
 public final class DialogueCommentaire {
+
+    private static final int LONGUEUR_MAX = 280;
 
     public interface EcouteurCommentaireAjoute {
         void surCommentaireAjoute();
@@ -42,28 +43,36 @@ public final class DialogueCommentaire {
         View vueDialogue = LayoutInflater.from(contexte).inflate(R.layout.dialogue_commentaire, null);
 
         TextView texteSousTitre = vueDialogue.findViewById(R.id.texte_sous_titre_produit);
-        LinearLayout conteneurCommentaires = vueDialogue.findViewById(R.id.conteneur_liste_commentaires);
-        TextView texteAucunCommentaire = vueDialogue.findViewById(R.id.texte_aucun_commentaire);
         EditText champCommentaire = vueDialogue.findViewById(R.id.champ_commentaire);
-        View boutonAnnuler = vueDialogue.findViewById(R.id.bouton_annuler_commentaire);
-        View boutonPublier = vueDialogue.findViewById(R.id.bouton_publier_commentaire);
+        TextView texteCompteur = vueDialogue.findViewById(R.id.texte_compteur_caracteres);
+        Button boutonAnnuler = vueDialogue.findViewById(R.id.bouton_annuler_commentaire);
+        Button boutonPublier = vueDialogue.findViewById(R.id.bouton_publier_commentaire);
 
         texteSousTitre.setText(article.obtenirTitre());
+        texteCompteur.setText(contexte.getString(R.string.compteur_caracteres, 0, LONGUEUR_MAX));
+        boutonPublier.setEnabled(false);
 
-        List<String> commentaires = gestionnaire.obtenirEtat(article.obtenirIdentifiant()).obtenirCommentaires();
-        if (commentaires.isEmpty()) {
-            texteAucunCommentaire.setVisibility(View.VISIBLE);
-        } else {
-            texteAucunCommentaire.setVisibility(View.GONE);
-            remplirCommentaires(contexte, conteneurCommentaires, commentaires);
-            if (commentaires.size() > 3) {
-                View scrollCommentaires = vueDialogue.findViewById(R.id.scroll_commentaires);
-                float densite = contexte.getResources().getDisplayMetrics().density;
-                scrollCommentaires.getLayoutParams().height = Math.round(180f * densite);
+        champCommentaire.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                // Rien avant modification
             }
-        }
 
-        AlertDialog dialogue = new AlertDialog.Builder(contexte)
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int longueur = s != null ? s.length() : 0;
+                boolean nonVide = s != null && !s.toString().trim().isEmpty();
+                texteCompteur.setText(contexte.getString(R.string.compteur_caracteres, longueur, LONGUEUR_MAX));
+                boutonPublier.setEnabled(nonVide);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                // Rien apres modification
+            }
+        });
+
+        AlertDialog dialogue = new MaterialAlertDialogBuilder(contexte)
                 .setView(vueDialogue)
                 .create();
 
@@ -77,48 +86,20 @@ public final class DialogueCommentaire {
                     ? champCommentaire.getText().toString().trim()
                     : "";
             if (saisie.isEmpty()) {
-                champCommentaire.setError(contexte.getString(R.string.commentaire_vide));
                 return;
             }
-            gestionnaire.ajouterCommentaire(article.obtenirIdentifiant(), saisie);
-            Toast.makeText(contexte, R.string.commentaire_ajoute, Toast.LENGTH_SHORT).show();
+            gestionnaire.ajouterCommentaire(
+                    article.obtenirIdentifiant(),
+                    contexte.getString(R.string.auteur_vous),
+                    saisie
+            );
+            dialogue.dismiss();
             if (ecouteur != null) {
                 ecouteur.surCommentaireAjoute();
             }
-            dialogue.dismiss();
+            Toast.makeText(contexte, R.string.commentaire_publie, Toast.LENGTH_SHORT).show();
         });
 
         dialogue.show();
-    }
-
-    private static void remplirCommentaires(
-            Context contexte,
-            LinearLayout conteneur,
-            List<String> commentaires
-    ) {
-        float densite = contexte.getResources().getDisplayMetrics().density;
-        int paddingH = Math.round(12f * densite);
-        int paddingV = Math.round(8f * densite);
-        int margeBas = Math.round(8f * densite);
-        int couleurTexte = ContextCompat.getColor(contexte, R.color.couleur_texte_corps);
-
-        for (int i = 0; i < commentaires.size(); i++) {
-            TextView bulle = new TextView(contexte);
-            bulle.setText(commentaires.get(i));
-            bulle.setTextColor(couleurTexte);
-            bulle.setTextSize(13f);
-            bulle.setBackgroundResource(R.drawable.fond_bulle_commentaire);
-            bulle.setPadding(paddingH, paddingV, paddingH, paddingV);
-
-            LinearLayout.LayoutParams parametres = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            if (i < commentaires.size() - 1) {
-                parametres.bottomMargin = margeBas;
-            }
-            bulle.setLayoutParams(parametres);
-            conteneur.addView(bulle);
-        }
     }
 }

@@ -1,129 +1,169 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/carte_article"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="@color/couleur_surface"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/surface"
     app:cardCornerRadius="@dimen/rayon_carte"
     app:cardElevation="0dp"
-    app:cardPreventCornerOverlap="true"
-    app:cardUseCompatPadding="false">
+    app:strokeWidth="0dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:paddingTop="@dimen/espace_1"
+        android:paddingBottom="@dimen/espace_1">
 
-        <!-- Zone principale cliquable pour ouvrir la fiche produit -->
-        <LinearLayout
-            android:id="@+id/zone_contenu_article"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/remplissage_carte">
+        <!-- Bouton partager en haut a droite -->
+        <ImageButton
+            android:id="@+id/bouton_partager_carte"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_partager"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/icone_partager"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- Image du produit a gauche avec coins arrondis -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="@dimen/largeur_image_article"
-                android:layout_height="@dimen/hauteur_image_article"
-                app:cardBackgroundColor="@color/couleur_surface_douce"
-                app:cardCornerRadius="@dimen/rayon_tuile"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false">
-
-                <ImageView
-                    android:id="@+id/image_article"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/description_image_article"
-                    android:scaleType="centerCrop"
-                    tools:src="@drawable/visuel_smartphone_pro" />
-            </androidx.cardview.widget.CardView>
-
-            <!-- Bloc texte compact : titre, caracteristique courte, prix + chevron -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/espace_3"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/texte_titre_article"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:lineSpacingExtra="1dp"
-                    android:maxLines="2"
-                    android:textColor="@color/couleur_bleu_marine"
-                    android:textSize="@dimen/taille_titre_carte"
-                    android:textStyle="bold"
-                    tools:text="Smartphone Pro 5G en titane" />
-
-                <TextView
-                    android:id="@+id/texte_caracteristique_article"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/couleur_texte_secondaire"
-                    android:textSize="13sp"
-                    tools:text="Titane · 256 Go" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/espace_2"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/texte_prix_article"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/couleur_accent_prix"
-                        android:textSize="@dimen/taille_prix_carte"
-                        android:textStyle="bold"
-                        tools:text="12 990 DH" />
-
-                    <ImageView
-                        android:layout_width="@dimen/taille_icone_chevron"
-                        android:layout_height="@dimen/taille_icone_chevron"
-                        android:layout_marginStart="@dimen/espace_2"
-                        android:contentDescription="@string/description_icone_chevron"
-                        android:src="@drawable/icone_chevron_droit" />
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Separateur fin avant la barre d'actions -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
+        <!-- Photo produit fitCenter sur fond blanc -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/image_article"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/hauteur_image_carte"
             android:layout_marginStart="@dimen/remplissage_carte"
             android:layout_marginEnd="@dimen/remplissage_carte"
-            android:background="@color/couleur_surface_douce" />
+            android:background="@color/surface"
+            android:contentDescription="@string/description_image_article"
+            android:scaleType="fitCenter"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/bouton_partager_carte"
+            tools:src="@drawable/visuel_smartphone_pro" />
 
-        <!-- Petite zone interactive : Like (ballon coeur brillant), Dislike, Commentaire -->
+        <!-- Nom du produit (14sp medium, 2 lignes max) -->
+        <TextView
+            android:id="@+id/texte_titre_article"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/remplissage_carte"
+            android:layout_marginTop="@dimen/espace_2"
+            android:layout_marginEnd="@dimen/remplissage_carte"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="1dp"
+            android:maxLines="2"
+            android:minLines="2"
+            android:textColor="@color/texte_principal"
+            android:textSize="@dimen/taille_nom_produit"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/image_article"
+            tools:text="Smartphone Pro 5G en titane" />
+
+        <!-- Prix (16sp, texte_secondaire) -->
+        <TextView
+            android:id="@+id/texte_prix_article"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/remplissage_carte"
+            android:layout_marginTop="@dimen/espace_1"
+            android:layout_marginEnd="@dimen/remplissage_carte"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:maxLines="1"
+            android:textColor="@color/texte_secondaire"
+            android:textSize="@dimen/taille_prix"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/texte_titre_article"
+            tools:text="12 990 DH" />
+
+        <!-- Note en etoiles (masquee si aucun vote) -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
+            android:id="@+id/conteneur_etoiles_carte"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/remplissage_carte"
+            android:layout_marginTop="@dimen/espace_1"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/espace_2"
-            android:paddingEnd="@dimen/espace_2">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/texte_prix_article">
 
-            <!-- Bouton Like -->
+            <ImageView
+                android:id="@+id/etoile_1"
+                android:layout_width="@dimen/taille_etoile_carte"
+                android:layout_height="@dimen/taille_etoile_carte"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_etoile_pleine" />
+
+            <ImageView
+                android:id="@+id/etoile_2"
+                android:layout_width="@dimen/taille_etoile_carte"
+                android:layout_height="@dimen/taille_etoile_carte"
+                android:layout_marginStart="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_etoile_pleine" />
+
+            <ImageView
+                android:id="@+id/etoile_3"
+                android:layout_width="@dimen/taille_etoile_carte"
+                android:layout_height="@dimen/taille_etoile_carte"
+                android:layout_marginStart="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_etoile_pleine" />
+
+            <ImageView
+                android:id="@+id/etoile_4"
+                android:layout_width="@dimen/taille_etoile_carte"
+                android:layout_height="@dimen/taille_etoile_carte"
+                android:layout_marginStart="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_etoile_pleine" />
+
+            <ImageView
+                android:id="@+id/etoile_5"
+                android:layout_width="@dimen/taille_etoile_carte"
+                android:layout_height="@dimen/taille_etoile_carte"
+                android:layout_marginStart="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icone_etoile_vide" />
+        </LinearLayout>
+
+        <!-- Separateur discret -->
+        <View
+            android:id="@+id/separateur_actions"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginStart="@dimen/remplissage_carte"
+            android:layout_marginTop="@dimen/espace_2"
+            android:layout_marginEnd="@dimen/remplissage_carte"
+            android:background="@color/separateur"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/conteneur_etoiles_carte" />
+
+        <!-- Barre d'actions : aime, pas, avis (zone tactile 48dp de haut) -->
+        <LinearLayout
+            android:id="@+id/barre_actions_carte"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/taille_zone_tactile"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/separateur_actions">
+
             <LinearLayout
                 android:id="@+id/bouton_like"
                 android:layout_width="0dp"
@@ -138,23 +178,22 @@
 
                 <ImageView
                     android:id="@+id/icone_like_article"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/icone_coeur_ballon_blanc" />
+                    android:src="@drawable/icone_coeur_contour" />
 
                 <TextView
                     android:id="@+id/texte_compteur_like"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textColor="@color/couleur_texte_secondaire"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    tools:text="42" />
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/texte_secondaire"
+                    android:textSize="@dimen/taille_date"
+                    tools:text="128" />
             </LinearLayout>
 
-            <!-- Bouton Dislike -->
             <LinearLayout
                 android:id="@+id/bouton_dislike"
                 android:layout_width="0dp"
@@ -169,8 +208,8 @@
 
                 <ImageView
                     android:id="@+id/icone_dislike_article"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/icone_pouce_bas" />
 
@@ -178,13 +217,13 @@
                     android:id="@+id/texte_compteur_dislike"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textColor="@color/couleur_texte_secondaire"
-                    android:textSize="13sp"
-                    tools:text="2" />
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/texte_secondaire"
+                    android:textSize="@dimen/taille_date"
+                    tools:text="3" />
             </LinearLayout>
 
-            <!-- Bouton Commentaire -->
             <LinearLayout
                 android:id="@+id/bouton_commentaire"
                 android:layout_width="0dp"
@@ -199,8 +238,8 @@
 
                 <ImageView
                     android:id="@+id/icone_commentaire_article"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/icone_commentaire" />
 
@@ -208,12 +247,13 @@
                     android:id="@+id/texte_compteur_commentaire"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textColor="@color/couleur_texte_secondaire"
-                    android:textSize="13sp"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/texte_secondaire"
+                    android:textSize="@dimen/taille_date"
                     tools:text="2" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
