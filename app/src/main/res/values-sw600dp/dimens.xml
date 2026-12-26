@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptation responsive tablette / grand ecran (pleine largeur) -->
+    <dimen name="rayon_carte">20dp</dimen>
+    <dimen name="marge_laterale_ecran">32dp</dimen>
+    <dimen name="remplissage_carte">16dp</dimen>
+    <dimen name="remplissage_carte_detail">24dp</dimen>
+    <dimen name="largeur_image_article">100dp</dimen>
+    <dimen name="hauteur_image_article">100dp</dimen>
+    <dimen name="taille_image_detail">96dp</dimen>
+    <dimen name="taille_titre_entete">26sp</dimen>
+    <dimen name="taille_titre_carte">17sp</dimen>
+    <dimen name="taille_prix_carte">17sp</dimen>
+    <dimen name="taille_titre_detail">24sp</dimen>
+</resources>

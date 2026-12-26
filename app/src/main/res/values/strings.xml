@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Produits électroniques</string>
+    <string name="entete_titre">Produits électroniques</string>
+    <string name="entete_detail_titre">Détails du produit</string>
+    <string name="action_retour">Retour</string>
+    <string name="action_effacer_recherche">Effacer la recherche</string>
+    <string name="indice_recherche">Rechercher un produit…</string>
+    <string name="filtre_tous">Tous</string>
+    <string name="filtre_smartphones">Smartphones</string>
+    <string name="filtre_climatisation">Climatisation</string>
+    <string name="filtre_repassage">Repassage</string>
+    <string name="aucun_resultat">Aucun produit ne correspond à votre recherche.</string>
+    <string name="section_apercu">Aperçu</string>
+    <string name="section_specifications">Caractéristiques principales</string>
+    <string name="libelle_categorie">Catégorie</string>
+    <string name="libelle_marque">Marque</string>
+    <string name="libelle_puissance">Puissance</string>
+    <string name="libelle_capacite">Capacité</string>
+    <string name="libelle_garantie">Garantie</string>
+    <string name="description_image_article">Photo du produit</string>
+    <string name="description_icone_date">Date de sortie</string>
+    <string name="description_icone_chevron">Voir la fiche du produit</string>
+    <string name="description_icone_recherche">Rechercher</string>
+    <string name="description_logo_marque">Logo Produits électroniques</string>
+    <string name="description_bouton_like">J\'aime</string>
+    <string name="description_bouton_dislike">Je n\'aime pas</string>
+    <string name="description_bouton_commentaire">Commentaires</string>
+    <string name="dialogue_commentaire_titre">Commentaires</string>
+    <string name="indice_commentaire">Écrire un commentaire…</string>
+    <string name="action_annuler">Annuler</string>
+    <string name="action_publier">Publier</string>
+    <string name="aucun_commentaire">Aucun commentaire pour le moment.</string>
+    <string name="commentaire_ajoute">Commentaire ajouté</string>
+    <string name="commentaire_vide">Veuillez saisir un commentaire.</string>
+    <string name="date_inconnue">Date inconnue</string>
+    <string name="video_indisponible">L\'aperçu vidéo n\'est pas disponible pour ce produit.</string>
+</resources>

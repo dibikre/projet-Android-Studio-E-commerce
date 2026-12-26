@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette epuree : fond clair #F4F6FA, cartes blanches, bleu marine #0B1F52, accent unique prix -->
+    <color name="couleur_fond_page">#FFF4F6FA</color>
+    <color name="couleur_fond_coque">#FFF4F6FA</color>
+    <color name="couleur_surface">#FFFFFFFF</color>
+    <color name="couleur_surface_douce">#FFE8EDF5</color>
+    <color name="couleur_bordure">#FFD6DEEC</color>
+    <color name="couleur_texte">#FF0B1F52</color>
+    <color name="couleur_texte_corps">#FF2A3654</color>
+    <color name="couleur_texte_secondaire">#FF5A6782</color>
+    <color name="couleur_bleu_marine">#FF0B1F52</color>
+    <color name="couleur_accent_prix">#FFC84B11</color>
+    <color name="couleur_like_rouge">#FFE53935</color>
+    <color name="couleur_like_fonce">#FFB71C1C</color>
+    <color name="couleur_coeur_ombre">#FFDCE3EE</color>
+    <color name="couleur_coeur_contour">#FFA8B6CC</color>
+    <color name="couleur_video_fond">#FF000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

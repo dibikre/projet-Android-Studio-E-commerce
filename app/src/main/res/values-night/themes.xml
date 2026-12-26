@@ -1,0 +1,16 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Conservation du theme clair : fond #F4F6FA, bleu marine #0B1F52 -->
+    <style name="Base.Theme.ProjetRecapCours" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/couleur_bleu_marine</item>
+        <item name="colorOnPrimary">@color/couleur_surface</item>
+        <item name="colorSurface">@color/couleur_surface</item>
+        <item name="colorOnSurface">@color/couleur_texte</item>
+        <item name="android:windowBackground">@color/couleur_fond_coque</item>
+        <item name="android:statusBarColor">@color/couleur_fond_coque</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:navigationBarColor">@color/couleur_fond_coque</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:textColorPrimary">@color/couleur_texte</item>
+        <item name="android:textColorSecondary">@color/couleur_texte_secondaire</item>
+    </style>
+</resources>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/fond_dialogue"
+    android:orientation="vertical"
+    android:padding="@dimen/espace_5">
+
+    <TextView
+        android:id="@+id/texte_titre_dialogue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/dialogue_commentaire_titre"
+        android:textColor="@color/couleur_bleu_marine"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/texte_sous_titre_produit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/couleur_texte_secondaire"
+        android:textSize="13sp" />
+
+    <!-- Liste defilable des commentaires existants -->
+    <ScrollView
+        android:id="@+id/scroll_commentaires"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espace_3">
+
+        <LinearLayout
+            android:id="@+id/conteneur_liste_commentaires"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/texte_aucun_commentaire"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espace_3"
+        android:background="@drawable/fond_bulle_commentaire"
+        android:gravity="center"
+        android:padding="@dimen/espace_3"
+        android:text="@string/aucun_commentaire"
+        android:textColor="@color/couleur_texte_secondaire"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- Champ de saisie d'un nouveau commentaire -->
+    <EditText
+        android:id="@+id/champ_commentaire"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espace_4"
+        android:background="@drawable/fond_barre_recherche"
+        android:gravity="top|start"
+        android:hint="@string/indice_commentaire"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="4"
+        android:minHeight="84dp"
+        android:padding="@dimen/espace_3"
+        android:textColor="@color/couleur_bleu_marine"
+        android:textColorHint="@color/couleur_texte_secondaire"
+        android:textSize="@dimen/taille_corps" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espace_4"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/bouton_annuler_commentaire"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="@dimen/espace_4"
+            android:paddingEnd="@dimen/espace_4"
+            android:text="@string/action_annuler"
+            android:textColor="@color/couleur_texte_secondaire"
+            android:textSize="@dimen/taille_corps"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/bouton_publier_commentaire"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="@dimen/espace_2"
+            android:background="@drawable/fond_filtre_actif"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minWidth="96dp"
+            android:paddingStart="@dimen/espace_4"
+            android:paddingEnd="@dimen/espace_4"
+            android:text="@string/action_publier"
+            android:textColor="@color/couleur_surface"
+            android:textSize="@dimen/taille_corps"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
