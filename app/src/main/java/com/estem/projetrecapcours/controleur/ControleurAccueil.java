@@ -5,8 +5,8 @@ import android.content.Intent;
 
 import com.estem.projetrecapcours.ActiviteDetailProduit;
 import com.estem.projetrecapcours.modele.Article;
-import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
-import com.estem.projetrecapcours.services.FournisseurArticlesJumia.EcouteurChargementCatalogue;
+import com.estem.projetrecapcours.services.FournisseurArticlesMicromagma;
+import com.estem.projetrecapcours.services.FournisseurArticlesMicromagma.EcouteurChargementCatalogue;
 import com.estem.projetrecapcours.vue.AdaptateurListeArticles;
 
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Controleur MVC de l'ecran d'accueil connecte en direct a Jumia Maroc.
+ * Controleur MVC de l'ecran d'accueil connecte en direct a l'API MicroMagma.
  */
 public final class ControleurAccueil {
 
@@ -35,20 +35,20 @@ public final class ControleurAccueil {
     }
 
     private final Context contexte;
-    private final FournisseurArticlesJumia sourceJumia;
+    private final FournisseurArticlesMicromagma sourceMicromagma;
     private final AdaptateurListeArticles adaptateurListeArticles;
     private final List<Article> articlesActuels = new ArrayList<>();
-    private String categorieActive = FournisseurArticlesJumia.CATEGORIE_ELECTRONIQUE;
+    private String categorieActive = FournisseurArticlesMicromagma.CATEGORIE_SMARTPHONES;
     private String requeteRecherche = "";
     private ModeTri modeTriActif = ModeTri.DEFAUT;
 
     public ControleurAccueil(
             Context contexte,
-            FournisseurArticlesJumia sourceJumia,
+            FournisseurArticlesMicromagma sourceMicromagma,
             AdaptateurListeArticles adaptateurListeArticles
     ) {
         this.contexte = contexte;
-        this.sourceJumia = sourceJumia;
+        this.sourceMicromagma = sourceMicromagma;
         this.adaptateurListeArticles = adaptateurListeArticles;
     }
 
@@ -56,7 +56,7 @@ public final class ControleurAccueil {
         if (ecouteur != null) {
             ecouteur.surChargement();
         }
-        sourceJumia.chargerCatalogueAsync(categorieActive, requeteRecherche, new EcouteurChargementCatalogue() {
+        sourceMicromagma.chargerCatalogueAsync(categorieActive, requeteRecherche, new EcouteurChargementCatalogue() {
             @Override
             public void surSucces(List<Article> articles) {
                 articlesActuels.clear();
@@ -80,7 +80,7 @@ public final class ControleurAccueil {
 
     public void definirCategorie(String categorie, EcouteurEtatListe ecouteur) {
         this.categorieActive = (categorie == null || categorie.isEmpty())
-                ? FournisseurArticlesJumia.CATEGORIE_ELECTRONIQUE
+                ? FournisseurArticlesMicromagma.CATEGORIE_SMARTPHONES
                 : categorie;
         this.requeteRecherche = "";
         chargerArticles(ecouteur);
@@ -91,7 +91,7 @@ public final class ControleurAccueil {
     }
 
     public List<String> obtenirCategoriesDisponibles() {
-        return sourceJumia.obtenirCategories();
+        return sourceMicromagma.obtenirCategories();
     }
 
     public void definirRecherche(String requete, EcouteurEtatListe ecouteur) {

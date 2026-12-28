@@ -15,8 +15,14 @@ build/
 /.idea/assetWizardSettings.xml
 
 # Fichiers React / web ajoutés par AI Studio
+/App.tsx
+/main.tsx
+/index.css
+/*.tsx
+/*.css
 /src/
 /assets/
+/public/
 /node_modules/
 /dist/
 /index.html
@@ -24,6 +30,7 @@ build/
 /package.json
 /package-lock.json
 /tsconfig*.json
+*.tsbuildinfo
 /vite.config.*
 /server.ts
 /.env*

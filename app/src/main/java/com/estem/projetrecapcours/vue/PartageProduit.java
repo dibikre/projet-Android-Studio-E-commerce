@@ -7,7 +7,7 @@ import com.estem.projetrecapcours.R;
 import com.estem.projetrecapcours.modele.Article;
 
 /**
- * Ouvre la feuille de partage Android avec le nom, le prix et le lien Jumia reel du produit.
+ * Ouvre la feuille de partage Android avec le nom, le prix et le lien MicroMagma reel du produit.
  */
 public final class PartageProduit {
 

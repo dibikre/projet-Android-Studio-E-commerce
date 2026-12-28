@@ -13,9 +13,9 @@ import com.estem.projetrecapcours.controleur.ControleurAccueil;
 import com.estem.projetrecapcours.controleur.ControleurDetailProduit;
 import com.estem.projetrecapcours.modele.Article;
 import com.estem.projetrecapcours.services.ConstructeurHtmlYoutube;
-import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
+import com.estem.projetrecapcours.services.FournisseurArticlesMicromagma;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
-import com.estem.projetrecapcours.services.ParseurJumia.AvisJumia;
+import com.estem.projetrecapcours.services.ParseurMicromagma.AvisMicromagma;
 import com.estem.projetrecapcours.vue.AfficheurDetailProduit;
 import com.estem.projetrecapcours.vue.AnimateurParticulesAction;
 import com.estem.projetrecapcours.vue.ConfigureurLecteurYoutube;
@@ -26,14 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ecran detail produit alimente par la vraie fiche produit et les vrais avis Jumia Maroc.
+ * Ecran detail produit alimente par l'API MicroMagma.
  */
 public class ActiviteDetailProduit extends AppCompatActivity {
 
     private ControleurDetailProduit controleurDetail;
     private AfficheurDetailProduit afficheurDetail;
     private GestionnaireInteractionsProduits gestionnaireInteractions;
-    private List<AvisJumia> avisJumiaCharges = new ArrayList<>();
+    private List<AvisMicromagma> avisMicromagmaCharges = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +48,7 @@ public class ActiviteDetailProduit extends AppCompatActivity {
         controleurDetail = creerControleurDetail();
         String identifiant = getIntent().getStringExtra(ControleurAccueil.CLE_IDENTIFIANT_ARTICLE);
         boolean trouve = controleurDetail.chargerProduit(identifiant, (articleEnrichi, avis) -> {
-            avisJumiaCharges = avis != null ? avis : new ArrayList<>();
+            avisMicromagmaCharges = avis != null ? avis : new ArrayList<>();
             actualiserInteractions(articleEnrichi);
         });
         if (!trouve) {
@@ -76,14 +76,14 @@ public class ActiviteDetailProduit extends AppCompatActivity {
     }
 
     private ControleurDetailProduit creerControleurDetail() {
-        FournisseurArticlesJumia sourceJumia = FournisseurArticlesJumia.obtenirInstance();
+        FournisseurArticlesMicromagma sourceMicromagma = FournisseurArticlesMicromagma.obtenirInstance();
         afficheurDetail = new AfficheurDetailProduit(findViewById(R.id.detail_main));
         ConfigureurLecteurYoutube lecteurYoutube = new ConfigureurLecteurYoutube(
                 findViewById(R.id.lecteur_video_youtube),
                 findViewById(R.id.texte_video_indisponible),
                 new ConstructeurHtmlYoutube()
         );
-        return new ControleurDetailProduit(sourceJumia, afficheurDetail, lecteurYoutube);
+        return new ControleurDetailProduit(sourceMicromagma, afficheurDetail, lecteurYoutube);
     }
 
     private void configurerActions(Article articleInitial) {
@@ -127,7 +127,7 @@ public class ActiviteDetailProduit extends AppCompatActivity {
         if (afficheurDetail != null && article != null) {
             afficheurDetail.afficherInteractions(
                     gestionnaireInteractions.obtenirEtat(article.obtenirIdentifiant()),
-                    avisJumiaCharges
+                    avisMicromagmaCharges
             );
         }
     }

@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adaptateur RecyclerView affichant les produits reels Jumia Maroc avec Glide,
+ * Adaptateur RecyclerView affichant les produits reels de l'API MicroMagma avec Glide,
  * partage, notes reelles (masquees si absentes) et interactions utilisateur persistees.
  */
 public final class AdaptateurListeArticles extends RecyclerView.Adapter<PorteurVueArticle> {

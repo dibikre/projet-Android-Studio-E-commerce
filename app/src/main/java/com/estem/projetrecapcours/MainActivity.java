@@ -30,7 +30,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.estem.projetrecapcours.controleur.ControleurAccueil;
 import com.estem.projetrecapcours.controleur.ControleurAccueil.EcouteurEtatListe;
 import com.estem.projetrecapcours.controleur.ControleurAccueil.ModeTri;
-import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
+import com.estem.projetrecapcours.services.FournisseurArticlesMicromagma;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits;
 import com.estem.projetrecapcours.vue.AdaptateurListeArticles;
 import com.estem.projetrecapcours.vue.DecorateurGrilleArticles;
@@ -39,7 +39,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.util.List;
 
 /**
- * Ecran principal en grille alimente en direct par les catalogues reels de Jumia Maroc.
+ * Ecran principal en grille alimente en direct par l'API MicroMagma.
  */
 public class MainActivity extends AppCompatActivity implements EcouteurEtatListe {
 
@@ -113,7 +113,7 @@ public class MainActivity extends AppCompatActivity implements EcouteurEtatListe
     }
 
     private ControleurAccueil creerControleurAccueil() {
-        FournisseurArticlesJumia sourceJumia = FournisseurArticlesJumia.obtenirInstance();
+        FournisseurArticlesMicromagma sourceMicromagma = FournisseurArticlesMicromagma.obtenirInstance();
         GestionnaireInteractionsProduits gestionnaireInteractions =
                 GestionnaireInteractionsProduits.obtenirInstance(this);
 
@@ -136,7 +136,7 @@ public class MainActivity extends AppCompatActivity implements EcouteurEtatListe
         grilleArticles.addItemDecoration(new DecorateurGrilleArticles(colonnes, espaceCartes, margeEcran));
         grilleArticles.setAdapter(adaptateur);
 
-        return new ControleurAccueil(this, sourceJumia, adaptateur);
+        return new ControleurAccueil(this, sourceMicromagma, adaptateur);
     }
 
     private void configurerBarreSuperieure() {
@@ -151,14 +151,26 @@ public class MainActivity extends AppCompatActivity implements EcouteurEtatListe
     private void configurerRecherche() {
         ImageButton boutonEffacer = findViewById(R.id.bouton_effacer_recherche);
 
-        boutonEffacer.setOnClickListener(vue -> champRecherche.setText(""));
+        boutonEffacer.setOnClickListener(vue -> {
+            if (tacheRechercheEnAttente != null) {
+                gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
+            }
+            if (!champRecherche.getText().toString().isEmpty()) {
+                ignorerProchaineRecherche = true;
+                champRecherche.setText("");
+            }
+            texteTitreEntete.setText(controleurAccueil.obtenirCategorieActive());
+            controleurAccueil.definirRecherche("", this);
+        });
 
         champRecherche.setOnEditorActionListener((vue, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 if (tacheRechercheEnAttente != null) {
                     gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
                 }
-                controleurAccueil.definirRecherche(champRecherche.getText().toString(), this);
+                String requete = champRecherche.getText().toString().trim();
+                texteTitreEntete.setText(requete.isEmpty() ? controleurAccueil.obtenirCategorieActive() : requete);
+                controleurAccueil.definirRecherche(requete, this);
                 return true;
             }
             return false;
@@ -182,7 +194,11 @@ public class MainActivity extends AppCompatActivity implements EcouteurEtatListe
                 if (tacheRechercheEnAttente != null) {
                     gestionnaireRecherche.removeCallbacks(tacheRechercheEnAttente);
                 }
-                tacheRechercheEnAttente = () -> controleurAccueil.definirRecherche(requete, MainActivity.this);
+                tacheRechercheEnAttente = () -> {
+                    String propre = requete.trim();
+                    texteTitreEntete.setText(propre.isEmpty() ? controleurAccueil.obtenirCategorieActive() : propre);
+                    controleurAccueil.definirRecherche(propre, MainActivity.this);
+                };
                 gestionnaireRecherche.postDelayed(tacheRechercheEnAttente, DELAI_DEBOUNCE_RECHERCHE_MS);
             }
 

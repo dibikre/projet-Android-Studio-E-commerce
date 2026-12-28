@@ -1,39 +1,39 @@
 package com.estem.projetrecapcours.controleur;
 
 import com.estem.projetrecapcours.modele.Article;
-import com.estem.projetrecapcours.services.FournisseurArticlesJumia;
-import com.estem.projetrecapcours.services.ParseurJumia.AvisJumia;
+import com.estem.projetrecapcours.services.FournisseurArticlesMicromagma;
+import com.estem.projetrecapcours.services.ParseurMicromagma.AvisMicromagma;
 import com.estem.projetrecapcours.vue.AfficheurDetailProduit;
 import com.estem.projetrecapcours.vue.ConfigureurLecteurYoutube;
 
 import java.util.List;
 
 /**
- * Controleur MVC de la page detail produit, enrichi en direct depuis Jumia Maroc.
+ * Controleur MVC de la page detail produit, enrichi en direct depuis MicroMagma.
  */
 public final class ControleurDetailProduit {
 
     public interface EcouteurDetailEnrichi {
-        void surDetailCharge(Article article, List<AvisJumia> avisJumia);
+        void surDetailCharge(Article article, List<AvisMicromagma> avisMicromagma);
     }
 
-    private final FournisseurArticlesJumia sourceJumia;
+    private final FournisseurArticlesMicromagma sourceMicromagma;
     private final AfficheurDetailProduit afficheurDetail;
     private final ConfigureurLecteurYoutube lecteurYoutube;
     private Article articleActif;
 
     public ControleurDetailProduit(
-            FournisseurArticlesJumia sourceJumia,
+            FournisseurArticlesMicromagma sourceMicromagma,
             AfficheurDetailProduit afficheurDetail,
             ConfigureurLecteurYoutube lecteurYoutube
     ) {
-        this.sourceJumia = sourceJumia;
+        this.sourceMicromagma = sourceMicromagma;
         this.afficheurDetail = afficheurDetail;
         this.lecteurYoutube = lecteurYoutube;
     }
 
     public boolean chargerProduit(String identifiantArticle, EcouteurDetailEnrichi ecouteur) {
-        Article article = sourceJumia.trouverParIdentifiant(identifiantArticle);
+        Article article = sourceMicromagma.trouverParIdentifiant(identifiantArticle);
         if (article == null) {
             return false;
         }
@@ -43,7 +43,7 @@ public final class ControleurDetailProduit {
             lecteurYoutube.chargerVideo(article.obtenirIdentifiantVideoYoutube());
         }
 
-        sourceJumia.chargerDetailAsync(article, (enrichi, avis) -> {
+        sourceMicromagma.chargerDetailAsync(article, (enrichi, avis) -> {
             this.articleActif = enrichi;
             afficheurDetail.afficher(enrichi);
             if (ecouteur != null) {

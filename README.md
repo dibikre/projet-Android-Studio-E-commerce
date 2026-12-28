@@ -1,16 +1,16 @@
 # Produits électroniques (Android Java + XML)
 
-Application Android native de catalogue e-commerce développée en Java et XML. Elle affiche des produits électroniques récupérés en direct depuis Jumia Maroc, propose la recherche, le filtrage par catégorie, le tri, une fiche produit détaillée ainsi que des interactions utilisateur persistées localement.
+Application Android native de catalogue e-commerce développée en Java et XML. Elle affiche des produits électroniques récupérés en direct depuis l'API MicroMagma, propose la recherche, le filtrage par catégorie, le tri, une fiche produit détaillée ainsi que des interactions utilisateur persistées localement.
 
 ## Fonctionnalités
 
 - Affichage du catalogue en grille responsive (`RecyclerView` et `GridLayoutManager`) : 2 colonnes sur téléphone et 3 colonnes sur tablette (`sw600dp`).
-- Chargement des données réelles depuis Jumia Maroc (`https://www.jumia.ma`) sans catalogue simulé : analyse des réponses JSON (`Accept: application/json`), des objets `window.__STORE__`, des données structurées JSON-LD, du descriptif technique et des avis vérifiés.
+- Chargement des données réelles depuis l'API MicroMagma (`https://micromagma.ma/api/products/criteria`) sans catalogue simulé : analyse des réponses paginées (`content`), recherche plein texte (`search`) avec repli par marque (`brandName`), support des bornes de prix (`minPrice`, `maxPrice`) et des images `imageUrl`.
 - Recherche en direct sur le catalogue avec délai de temporisation (`400 ms`) pour limiter les requêtes réseau, bouton d'effacement et prise en charge de la touche recherche du clavier.
-- Filtrage par catégorie via une feuille inférieure (`BottomSheetDialog`) : Électronique, Téléphones et Tablettes, Électroménager, Informatique.
+- Filtrage par catégorie via une feuille inférieure (`BottomSheetDialog`) : Smartphones (`smartphones`), Tablettes (`tablettes`), Watches (`smartwatches`), PCs & Macs (`laptops`), Consoles (`consoles`), TV (`tv`).
 - Tri des produits affichés : prix croissant, prix décroissant et mieux notés.
 - Chargement et mise en cache des images produits en `fitCenter` avec `Glide`.
-- Partage d'un produit (nom, prix et lien Jumia) via l'intention système Android `ACTION_SEND`.
+- Partage d'un produit (nom, prix et lien MicroMagma) via l'intention système Android `ACTION_SEND`.
 - Écran de détail produit comprenant : boutons retour et partage, grande image du produit, nom, prix, note moyenne si disponible, boutons J'aime et Je n'aime pas, lecteur YouTube 16:9 lorsque le produit possède un identifiant vidéo, aperçu, caractéristiques techniques dynamiques (libellé à gauche, valeur à droite) et liste des commentaires.
 - Interactions J'aime et Je n'aime pas exclusives avec mise à jour immédiate des compteurs et animations de 300 ms : agrandissement du cœur rouge pour J'aime (`OvershootInterpolator`) et légère rotation du pouce noir pour Je n'aime pas.
 - Ajout de commentaire via une boîte de dialogue (`MaterialAlertDialogBuilder`) limitée à 280 caractères, avec compteur en direct, désactivation du bouton Publier lorsque le champ est vide et affichage des avis du plus récent au plus ancien.
@@ -41,8 +41,8 @@ Le code Java suit une séparation claire des responsabilités dans le package `c
 - `contrats/` : interfaces de découplage (`SourceArticles`, `EcouteurSelectionArticle`, `FormateurDate`).
 - `controleur/` : logique applicative (`ControleurAccueil`, `ControleurDetailProduit`).
 - `services/` :
-  - `FournisseurArticlesJumia.java` : requêtes HTTPS asynchrones vers Jumia Maroc et mise en cache mémoire.
-  - `ParseurJumia.java` : extraction des produits, descriptions, caractéristiques techniques et avis vérifiés.
+  - `FournisseurArticlesMicromagma.java` : requêtes HTTPS asynchrones vers l'API MicroMagma (`/api/products/criteria`) et mise en cache mémoire.
+  - `ParseurMicromagma.java` : extraction des produits paginés, couleurs, prix minimum, caractéristiques techniques et avis éventuels.
   - `GestionnaireInteractionsProduits.java` : persistance locale des interactions utilisateur avec `SharedPreferences`.
   - `ConstructeurHtmlYoutube.java` : génération sécurisée de l'intégration HTML YouTube.
   - `FormateurDateFrancais.java` : formatage des dates ISO en français.
@@ -88,5 +88,5 @@ Les ressources Android se trouvent dans `app/src/main/res/` :
 ## Limites connues
 
 - Les boutons de la barre supérieure (menu, panier et profil) affichent pour le moment le message « Bientôt disponible ».
-- Le chargement du catalogue et des fiches repose sur la disponibilité et la structure HTML/JSON publique de Jumia Maroc ; en l'absence de réseau ou si la structure distante évolue, l'écran d'erreur avec le bouton « Réessayer » s'affiche.
+- Le chargement du catalogue et des fiches repose sur la disponibilité de l'API publique `https://micromagma.ma/api/products/criteria` ; en l'absence de réseau ou si l'API renvoie une erreur, l'écran d'erreur avec le bouton « Réessayer » s'affiche.
 - Les J'aime, Je n'aime pas et commentaires ajoutés depuis l'application sont stockés uniquement sur l'appareil via `SharedPreferences`.

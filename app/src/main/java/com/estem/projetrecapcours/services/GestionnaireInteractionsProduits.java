@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public final class GestionnaireInteractionsProduits {
 
-    private static final String NOM_PREFERENCES = "interactions_produits_jumia";
+    private static final String NOM_PREFERENCES = "interactions_produits_micromagma";
     private static final String CLE_LIKES = "likes";
     private static final String CLE_DISLIKES = "dislikes";
     private static final String CLE_COMMENTAIRES = "commentaires";

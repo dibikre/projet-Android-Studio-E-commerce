@@ -15,13 +15,13 @@ import com.estem.projetrecapcours.modele.Article;
 import com.estem.projetrecapcours.modele.Article.Caracteristique;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits.Commentaire;
 import com.estem.projetrecapcours.services.GestionnaireInteractionsProduits.EtatInteraction;
-import com.estem.projetrecapcours.services.ParseurJumia.AvisJumia;
+import com.estem.projetrecapcours.services.ParseurMicromagma.AvisMicromagma;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Remplit la fiche detaillee du produit avec les vraies donnees Jumia Maroc
+ * Remplit la fiche detaillee du produit avec les donnees de l'API MicroMagma
  * et masque tout element dont la donnee est absente (DESIGN.md).
  */
 public final class AfficheurDetailProduit {
@@ -154,7 +154,7 @@ public final class AfficheurDetailProduit {
         }
     }
 
-    public void afficherInteractions(EtatInteraction etat, List<AvisJumia> avisJumia) {
+    public void afficherInteractions(EtatInteraction etat, List<AvisMicromagma> avisMicromagma) {
         if (etat == null) {
             return;
         }
@@ -172,17 +172,17 @@ public final class AfficheurDetailProduit {
                 etat.estDesapprouve() ? couleurTextePrincipal : couleurTexteSecondaire
         );
 
-        afficherCommentaires(etat.obtenirCommentaires(), avisJumia);
+        afficherCommentaires(etat.obtenirCommentaires(), avisMicromagma);
     }
 
-    private void afficherCommentaires(List<Commentaire> commentairesLocaux, List<AvisJumia> avisJumia) {
+    private void afficherCommentaires(List<Commentaire> commentairesLocaux, List<AvisMicromagma> avisMicromagma) {
         conteneurCommentaires.removeAllViews();
         List<Commentaire> tous = new ArrayList<>();
         if (commentairesLocaux != null) {
             tous.addAll(commentairesLocaux);
         }
-        if (avisJumia != null) {
-            for (AvisJumia avis : avisJumia) {
+        if (avisMicromagma != null) {
+            for (AvisMicromagma avis : avisMicromagma) {
                 tous.add(new Commentaire(avis.auteur, avis.date, avis.texte));
             }
         }

@@ -5,12 +5,12 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Modele immuable (ou enrichissable via copie) representant un produit reel issu de Jumia Maroc.
+ * Modele immuable (ou enrichissable via copie) representant un produit reel issu de MicroMagma.
  */
 public final class Article {
 
     /**
-     * Paire cle/valeur issue du descriptif technique Jumia (ex. SKU, Poids, Couleur).
+     * Paire cle/valeur issue du descriptif technique MicroMagma (ex. Reference, Couleurs, Prix minimum).
      */
     public static final class Caracteristique {
         private final String libelle;
